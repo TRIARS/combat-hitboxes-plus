@@ -68,13 +68,13 @@ public abstract class HitBoxRenderMixin {
         float lineWidth = Main.mc.player.distanceTo(entity) > config.distFor2 ? config.line2 : config.line1;
 
         int mainColor;
-        if (blocking) {
-            mainColor = config.shieldColor;
-        } else if (targeted && inRange && living.hurtTime == 0) {
-            mainColor = config.targetBoxColor;
-        } else {
-            mainColor = config.hitBoxColor;
-        }
+        if (targeted && inRange && living.hurtTime == 0) {
+    mainColor = config.targetBoxColor;
+} else if (blocking) {
+    mainColor = config.shieldColor;
+} else {
+    mainColor = config.hitBoxColor;
+}
 
         truewulf$renderEntityBox(entity, tickProgress, lineWidth, mainColor, config);
     }
