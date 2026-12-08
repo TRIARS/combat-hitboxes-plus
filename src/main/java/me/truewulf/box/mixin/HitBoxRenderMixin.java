@@ -67,14 +67,15 @@ public abstract class HitBoxRenderMixin {
 
         float lineWidth = Main.mc.player.distanceTo(entity) > config.distFor2 ? config.line2 : config.line1;
 
-        int mainColor;
-        if (blocking) {
-            mainColor = config.shieldColor;
-        } else if (targeted && inRange && living.hurtTime == 0) {
+           int mainColor;
+        if (targeted && inRange && living.hurtTime == 0) {
             mainColor = config.targetBoxColor;
+        } else if (blocking) {
+            mainColor = config.shieldColor;
         } else {
             mainColor = config.hitBoxColor;
         }
+
 
         truewulf$renderEntityBox(entity, tickProgress, lineWidth, mainColor, config);
     }
@@ -112,14 +113,18 @@ public abstract class HitBoxRenderMixin {
         Gizmos.cuboid(entity.getBoundingBox().move(delta), GizmoStyle.stroke(color, lineWidth));
     }
 
-    @Unique
+     @Unique
     private static boolean truewulf$isShieldBlocking(LivingEntity living) {
-        if (!living.isBlocking()) {
-            return false;
+        if (living.getMainHandItem().is(Items.SHIELD)) {
+            return true;
         }
-        ItemStack blockingWith = living.getItemBlockingWith();
-        return !blockingWith.isEmpty() && blockingWith.is(Items.SHIELD);
+        if (living.isUsingItem()) {
+            ItemStack usingItem = living.getUseItem();
+            return !usingItem.isEmpty() && usingItem.is(Items.SHIELD);
+        }
+        return false;
     }
+
 
     @Unique
     private static void truewulf$renderEntityBox(Entity entity, float tickProgress, float lineWidth, int color, Config config) {
