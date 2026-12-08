@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -16,7 +17,6 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -68,10 +68,10 @@ public abstract class HitBoxRenderMixin {
         float lineWidth = Main.mc.player.distanceTo(entity) > config.distFor2 ? config.line2 : config.line1;
 
         int mainColor;
-        if (blocking) {
-            mainColor = config.shieldColor;
-        } else if (targeted && inRange && living.hurtTime == 0) {
+        if (targeted && inRange && living.hurtTime == 0) {
             mainColor = config.targetBoxColor;
+        } else if (blocking) {
+            mainColor = config.shieldColor;
         } else {
             mainColor = config.hitBoxColor;
         }
@@ -114,11 +114,12 @@ public abstract class HitBoxRenderMixin {
 
     @Unique
     private static boolean truewulf$isShieldBlocking(LivingEntity living) {
-        if (!living.isBlocking()) {
-            return false;
+        if (living.getMainHandItem().is(Items.SHIELD)) {
+            return true;
         }
-        ItemStack blockingWith = living.getItemBlockingWith();
-        return !blockingWith.isEmpty() && blockingWith.is(Items.SHIELD);
+        return living.isUsingItem()
+                && living.getUsedItemHand() == InteractionHand.OFF_HAND
+                && living.getOffhandItem().is(Items.SHIELD);
     }
 
     @Unique
