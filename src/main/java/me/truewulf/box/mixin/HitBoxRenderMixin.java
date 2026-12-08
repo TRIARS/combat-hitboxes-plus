@@ -68,10 +68,10 @@ public abstract class HitBoxRenderMixin {
         float lineWidth = Main.mc.player.distanceTo(entity) > config.distFor2 ? config.line2 : config.line1;
 
         int mainColor;
-        if (blocking) {
-            mainColor = config.shieldColor;
-        } else if (targeted && inRange && living.hurtTime == 0) {
+        if (targeted && inRange && living.hurtTime == 0) {
             mainColor = config.targetBoxColor;
+        } else if (blocking) {
+            mainColor = config.shieldColor;
         } else {
             mainColor = config.hitBoxColor;
         }
@@ -114,11 +114,14 @@ public abstract class HitBoxRenderMixin {
 
     @Unique
     private static boolean truewulf$isShieldBlocking(LivingEntity living) {
-        if (!living.isBlocking()) {
-            return false;
+        if (living.getMainHandItem().is(Items.SHIELD)) {
+            return true;
         }
-        ItemStack blockingWith = living.getItemBlockingWith();
-        return !blockingWith.isEmpty() && blockingWith.is(Items.SHIELD);
+        if (living.isUsingItem()) {
+            ItemStack usingItem = living.getUseItem();
+            return !usingItem.isEmpty() && usingItem.is(Items.SHIELD);
+        }
+        return false;
     }
 
     @Unique
@@ -166,3 +169,4 @@ public abstract class HitBoxRenderMixin {
 }
 
 //?}
+
