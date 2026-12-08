@@ -112,15 +112,17 @@ public abstract class HitBoxRenderMixin {
         Gizmos.cuboid(entity.getBoundingBox().move(delta), GizmoStyle.stroke(color, lineWidth));
     }
 
-   @Unique
+@Unique
 private static boolean truewulf$isShieldBlocking(LivingEntity living) {
-    if (!living.isBlocking()) {
-        return false;
+    if (living.getMainHandItem().is(Items.SHIELD)) {
+        return true;
     }
-    ItemStack blockingWith = living.getItemBlockingWith();
-    return !blockingWith.isEmpty() && blockingWith.is(Items.SHIELD);
+    if (living.isBlocking()) {
+        ItemStack blockingWith = living.getItemBlockingWith();
+        return !blockingWith.isEmpty() && blockingWith.is(Items.SHIELD);
+    }
+    return false;
 }
-
     @Unique
     private static void truewulf$renderEntityBox(Entity entity, float tickProgress, float lineWidth, int color, Config config) {
         Vec3 delta = entity.getPosition(tickProgress).subtract(entity.position());
