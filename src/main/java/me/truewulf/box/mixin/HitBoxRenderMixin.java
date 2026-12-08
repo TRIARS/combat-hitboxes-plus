@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -16,7 +17,6 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -69,12 +69,12 @@ public abstract class HitBoxRenderMixin {
 
         int mainColor;
         if (targeted && inRange && living.hurtTime == 0) {
-    mainColor = config.targetBoxColor;
-} else if (blocking) {
-    mainColor = config.shieldColor;
-} else {
-    mainColor = config.hitBoxColor;
-}
+            mainColor = config.targetBoxColor;
+        } else if (blocking) {
+            mainColor = config.shieldColor;
+        } else {
+            mainColor = config.hitBoxColor;
+        }
 
         truewulf$renderEntityBox(entity, tickProgress, lineWidth, mainColor, config);
     }
@@ -112,17 +112,16 @@ public abstract class HitBoxRenderMixin {
         Gizmos.cuboid(entity.getBoundingBox().move(delta), GizmoStyle.stroke(color, lineWidth));
     }
 
-@Unique
-private static boolean truewulf$isShieldBlocking(LivingEntity living) {
-    if (living.getMainHandItem().is(Items.SHIELD)) {
-        return true;
+    @Unique
+    private static boolean truewulf$isShieldBlocking(LivingEntity living) {
+        if (living.getMainHandItem().is(Items.SHIELD)) {
+            return true;
+        }
+        return living.isUsingItem()
+                && living.getUsedItemHand() == InteractionHand.OFF_HAND
+                && living.getOffhandItem().is(Items.SHIELD);
     }
-    if (living.isBlocking()) {
-        ItemStack blockingWith = living.getItemBlockingWith();
-        return !blockingWith.isEmpty() && blockingWith.is(Items.SHIELD);
-    }
-    return false;
-}
+
     @Unique
     private static void truewulf$renderEntityBox(Entity entity, float tickProgress, float lineWidth, int color, Config config) {
         Vec3 delta = entity.getPosition(tickProgress).subtract(entity.position());
